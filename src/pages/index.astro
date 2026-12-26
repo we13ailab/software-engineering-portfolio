@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import { profile } from '../config/profile';
+import { href } from '../config/sections';
+const projects = await getCollection('projects');
+---
+<Site title="Home" description={profile.introduction}>
+  <h1 class="max-w-3xl text-4xl leading-tight font-bold sm:text-6xl">{profile.headline}</h1>
+  <p class="mt-5 max-w-2xl text-lg">{profile.introduction}</p>
+  <div class="mt-6 flex flex-wrap gap-5">
+    <a class="underline" href={href('resume/')}>Résumé</a>
+    <a class="underline" href={href('contact/')}>Contact</a>
+  </div>
+  <section class="mt-12">
+    <h2 class="text-2xl font-semibold">Technical expertise</h2>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {profile.expertise.map((item) => <li class="rounded border border-current/25 px-3 py-1">{item}</li>)}
+    </ul>
+  </section>
+  <section class="mt-12">
+    <h2 class="text-2xl font-semibold"><a href={href('projects/')}>Featured projects</a></h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+      {projects.slice(0, 4).map((project) => <li class="rounded-lg border border-current/25 p-4"><span class="block text-sm">{project.data.status}</span><a href={href('projects/' + project.id + '/')}>{project.data.title}</a></li>)}
+    </ul>
+  </section>
+  <div class="mt-10 flex flex-wrap gap-5">
+    <a class="underline" href={href('case-studies/')}>Architecture case studies</a>
+    <a class="underline" href={href('blog/')}>Technical articles</a>
+  </div>
+</Site>

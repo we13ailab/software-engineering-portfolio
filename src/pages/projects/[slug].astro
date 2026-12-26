@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, description, status, stack, links } = project.data;
+const resources = [
+  ['GitHub repository', links?.repository],
+  ['Swagger documentation', links?.swagger],
+  ['Postman collection', links?.postman],
+  ['YouTube demonstration', links?.demo],
+];
+---
+<Site title={title} description={description}>
+  <p class="mb-2">{status}</p>
+  <h1 class="text-4xl font-bold">{title}</h1>
+  <p class="mt-4">{description}</p>
+  {stack.length > 0 && <p class="mt-4">{stack.join(' · ')}</p>}
+  <article class="mt-8 space-y-4 [&_h2]:text-2xl [&_h2]:font-semibold"><Content /></article>
+  {links && <ul class="mt-6 space-y-2">
+    {resources.map(([label, url]) => url && <li><a class="underline" href={url}>{label}</a></li>)}
+  </ul>}
+</Site>

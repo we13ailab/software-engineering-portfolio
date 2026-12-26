@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info:
+  title: Example service documentation
+  version: 1.0.0
+  description: Static example contract. It does not describe a running API.
+servers:
+  - url: https://example.invalid
+paths:
+  /health:
+    get:
+      summary: Example health response
+      description: Documentation example only. No live service is connected.
+      responses:
+        '200':
+          description: Example healthy response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP

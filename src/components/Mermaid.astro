@@ -1,0 +1,25 @@
+---
+interface Props {
+  source: string;
+  label?: string;
+}
+const { source, label = 'Architecture diagram' } = Astro.props;
+---
+<div class="mermaid-container my-6 overflow-x-auto rounded border border-current/20 p-4" role="img" aria-label={label} data-mermaid={source}>
+  <p class="text-sm">Diagram will render in the browser.</p>
+</div>
+<script>
+  import mermaid from 'mermaid';
+
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+  for (const [index, element] of document.querySelectorAll<HTMLElement>('[data-mermaid]').entries()) {
+    try {
+      const { svg } = await mermaid.render(`diagram-${index}`, element.dataset.mermaid ?? '');
+      element.innerHTML = svg;
+    } catch {
+      element.replaceChildren(Object.assign(document.createElement('p'), {
+        textContent: 'Diagram could not be rendered. Check the Mermaid source.',
+      }));
+    }
+  }
+</script>

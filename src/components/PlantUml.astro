@@ -1,0 +1,18 @@
+---
+import { href } from '../config/sections';
+
+interface Props {
+  file: string;
+  alt: string;
+  caption?: string;
+}
+
+const { file, alt, caption } = Astro.props;
+if (!/^[a-z0-9][a-z0-9-]*\.svg$/i.test(file)) {
+  throw new Error('PlantUML diagram must be an SVG filename in public/diagrams.');
+}
+---
+<figure class="my-6">
+  <img src={href('diagrams/' + file)} alt={alt} loading="lazy" class="max-w-full rounded bg-white p-2" />
+  {caption && <figcaption class="mt-2 text-sm">{caption}</figcaption>}
+</figure>

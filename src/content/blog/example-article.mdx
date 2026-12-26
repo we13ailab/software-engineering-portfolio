@@ -1,0 +1,30 @@
+---
+title: Example article for site review
+description: A clearly labeled sample article for checking the blog layout and search index.
+published: 2026-12-26
+category: Engineering
+tags: [example, documentation]
+draft: false
+---
+
+This sample article is included to make the article layout and static search reviewable. Replace it with an authored article during the final content phase.
+
+## Example section
+
+The table of contents should link to this section. Reading time, copy controls and related article navigation are also part of this sample review.
+
+```java
+public class Example {
+    public String status() {
+        return "placeholder";
+    }
+}
+```
+
+## Example architecture
+
+import Mermaid from '../../components/Mermaid.astro';
+
+<Mermaid label="Example request flow" source={`flowchart LR
+  Client --> StaticSite
+  StaticSite --> SearchIndex`} />

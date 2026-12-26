@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import { profile } from '../config/profile';
+import { href, sections } from '../config/sections';
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="Technical blog RSS" href={href('rss.xml')} />
+    <title>{title} | {profile.name}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} | ${profile.name}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body class="mx-auto max-w-5xl px-5">
+    <a class="sr-only focus:not-sr-only" href="#main">Skip to content</a>
+    <header class="space-y-5 border-b border-current/20 py-5">
+      <div class="flex items-center justify-between gap-4">
+        <a class="font-semibold" href={href()}>{profile.name}</a>
+        <button id="theme-toggle" type="button" class="rounded border px-3 py-1">Switch theme</button>
+      </div>
+      <nav aria-label="Main navigation" class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <a href={href('search/')}>Search</a>
+        {Object.entries(sections).map(([slug, section]) => (
+          <a href={href(slug + '/')} aria-current={Astro.url.pathname.replace(/\/$/, '') === href(slug) ? 'page' : undefined}>{section.title}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" tabindex="-1" class="py-12 sm:py-18"><slot /></main>
+    <script>
+      document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === 'dark'
+          : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

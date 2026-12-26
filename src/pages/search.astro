@@ -1,0 +1,50 @@
+---
+import Site from '../layouts/Site.astro';
+import { href } from '../config/sections';
+---
+<Site title="Search" description="Search published portfolio pages and articles.">
+  <h1 class="text-4xl font-bold">Search</h1>
+  <label for="search-query" class="mt-6 block font-medium">Search portfolio content</label>
+  <input id="search-query" type="search" class="mt-2 w-full rounded border border-current/30 bg-transparent px-3 py-2" autocomplete="off" />
+  <p id="search-status" class="mt-3" role="status" aria-live="polite">Enter a word to search pages, projects and articles.</p>
+  <ul id="search-results" class="mt-4 space-y-4" data-index-url={href('search-index.json')}></ul>
+  <script>
+    interface SearchEntry { title: string; url: string; text: string }
+    const results = document.querySelector<HTMLUListElement>('#search-results');
+    const indexUrl = results?.dataset.indexUrl;
+    const input = document.querySelector<HTMLInputElement>('#search-query');
+    const status = document.querySelector<HTMLElement>('#search-status');
+    let entries: SearchEntry[] = [];
+    const loadIndex = async () => {
+      try {
+        if (!indexUrl) throw new Error('Search index URL is missing');
+        const response = await fetch(indexUrl);
+        if (!response.ok) throw new Error('Search index unavailable');
+        entries = (await response.json()) as SearchEntry[];
+      } catch {
+        if (status) status.textContent = 'Search index could not be loaded. Reload the page or rebuild the site.';
+      }
+    };
+    await loadIndex();
+    input?.addEventListener('input', () => {
+      const terms = input.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+      results?.replaceChildren();
+      if (!terms.length) {
+        if (status) status.textContent = 'Enter a word to search pages, projects and articles.';
+        return;
+      }
+      const matches = entries.filter((entry) => terms.every((term) => `${entry.title} ${entry.text}`.toLocaleLowerCase().includes(term))).slice(0, 20);
+      if (status) status.textContent = matches.length ? `${matches.length} result${matches.length === 1 ? '' : 's'}` : 'No results found.';
+      if (!indexUrl || !results) return;
+      for (const entry of matches) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = new URL(entry.url.replace(/^\/+/, ''), window.location.origin + indexUrl.replace(/search-index\.json$/, '')).toString();
+        link.className = 'underline';
+        link.textContent = entry.title;
+        item.append(link);
+        results.append(item);
+      }
+    });
+  </script>
+</Site>

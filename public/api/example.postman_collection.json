@@ -1,0 +1,17 @@
+{
+  "info": {
+    "name": "Example service requests",
+    "description": "Static documentation examples. The host is intentionally invalid and no live API is provided.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Example health response",
+      "request": {
+        "method": "GET",
+        "url": "https://example.invalid/health",
+        "description": "Documentation only. This request is not expected to connect."
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import { profile } from '../config/profile';
+import { href, sections } from '../config/sections';
+
+export function getStaticPaths() {
+  return Object.entries(sections).map(([slug, section]) => ({
+    params: { section: slug },
+    props: { slug, ...section },
+  }));
+}
+const { slug, title, description } = Astro.props;
+const projects = slug === 'projects' ? await getCollection('projects') : [];
+const articles = slug === 'blog' || slug === 'knowledge'
+  ? (await getCollection(slug, ({ data }) => !data.draft))
+      .sort((first, second) => second.data.published.getTime() - first.data.published.getTime())
+  : [];
+const specs = [
+  { name: 'Example service', status: 'Documentation only', file: 'openapi.yaml' },
+];
+const collections = [
+  { name: 'Example requests', status: 'Static collection', file: 'example.postman_collection.json' },
+];
+---
+<Site title={title} description={description}>
+  <h1 class="text-4xl font-bold">{title}</h1>
+  {articles.length === 0 && <p class="mt-4 max-w-2xl">{description}</p>}
+  {articles.length > 0 && <ul class="mt-6 space-y-4">
+    {articles.map(({ id, data }) => <li>
+      <a class="underline" href={href(slug + '/' + id + '/')}>{data.title}</a>
+      <p>{data.description}</p>
+    </li>)}
+  </ul>}
+  {slug === 'projects' && <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    {projects.map((project) => <li class="rounded-lg border border-current/25 p-4"><span class="block text-sm">{project.data.status}</span><a href={href('projects/' + project.id + '/')}>{project.data.title}</a></li>)}
+  </ul>}
+  {slug === 'expertise' && <ul class="mt-6 flex flex-wrap gap-2">
+    {profile.expertise.map((item) => <li class="rounded border border-current/25 px-3 py-1">{item}</li>)}
+  </ul>}
+  {slug === 'about' && <div class="mt-6"><p>Location: {profile.location}</p><p class="mt-2">Replace this example biography with your final introduction.</p></div>}
+  {slug === 'experience' && <p class="mt-6">Experience details are placeholders. Add verified roles, employers, dates and responsibilities during personalization.</p>}
+  {slug === 'resume' && <p class="mt-6"><a class="underline" href={href('files/' + profile.resume)} download>Download résumé placeholder</a></p>}
+  {slug === 'contact' && <ul class="mt-6 space-y-2"><li>Email: <a class="underline" href={'mailto:' + profile.email}>{profile.email}</a></li><li><a class="underline" href={profile.github}>GitHub placeholder</a></li><li><a class="underline" href={profile.linkedin}>LinkedIn placeholder</a></li></ul>}
+  {slug === 'api' && <div class="mt-6 space-y-8">
+    <section>
+      <h2 class="text-2xl font-semibold">OpenAPI specifications</h2>
+      <ul class="mt-3 space-y-3">{specs.map((spec) => <li><strong>{spec.name}</strong> · {spec.status} · <a class="underline" href={href('api/' + spec.file)} download>Download specification</a></li>)}</ul>
+    </section>
+    <section>
+      <h2 class="text-2xl font-semibold">Postman collections</h2>
+      <ul class="mt-3 space-y-3">{collections.map((collection) => <li><strong>{collection.name}</strong> · {collection.status} · <a class="underline" href={href('api/' + collection.file)} download>Download collection</a></li>)}</ul>
+    </section>
+    <p>These files document example requests. GitHub Pages does not run the Java backend.</p>
+  </div>}
+</Site>
