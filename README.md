@@ -10,7 +10,7 @@ Personal details live in `src/config/profile.ts`. Projects and articles use vali
 
 ## Current content status
 
-Professional facts not supplied yet remain placeholders. Project pages are marked planned. Starter article files are drafts and do not appear in public routes or RSS.
+The profile uses the supplied @we13ailab handle, 15+ years of backend experience, and organization names/logos. Role titles, dates, résumé, and contact details remain placeholders for the final personalization phase. Four sibling repositories have evidence-based portfolio pages; future concepts remain marked planned. Example articles are explicitly labeled for review.
 
 ## Review checklist
 

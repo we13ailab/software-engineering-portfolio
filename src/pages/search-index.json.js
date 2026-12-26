@@ -1,9 +1,10 @@
 import { getCollection } from 'astro:content';
+import { profile } from '../config/profile';
 
 const pages = [
   { title: 'Home', url: '/', text: 'Java backend engineer technical lead Spring Boot distributed systems' },
   { title: 'About Me', url: '/about/', text: 'About professional background and engineering' },
-  { title: 'Professional Experience', url: '/experience/', text: 'Experience roles responsibilities' },
+  { title: 'Professional Experience', url: '/experience/', text: `Experience roles responsibilities ${profile.experience} ${profile.companies.map(({ name }) => name).join(' ')}` },
   { title: 'Technical Expertise', url: '/expertise/', text: 'Java Spring Boot Kafka Redis MySQL AWS Kubernetes' },
   { title: 'Engineering Projects', url: '/projects/', text: 'Planned backend engineering projects' },
   { title: 'System Design', url: '/system-design/', text: 'System design' },

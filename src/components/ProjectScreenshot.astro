@@ -1,0 +1,19 @@
+---
+import { href } from '../config/sections';
+
+interface Props {
+  project: 'seatbooking' | 'tictactoe';
+  file: string;
+  alt: string;
+  caption?: string;
+}
+
+const { project, file, alt, caption } = Astro.props;
+if (!/^[a-z0-9-]+\.(jpg|webp)$/i.test(file)) {
+  throw new Error('Project screenshots must use a local JPG or WebP file.');
+}
+---
+<figure class="my-7 overflow-hidden rounded-lg border border-current/20">
+  <img src={href(`projects/${project}/${file}`)} alt={alt} loading="lazy" class="block h-auto w-full" />
+  {caption && <figcaption class="px-4 py-3 text-sm">{caption}</figcaption>}
+</figure>

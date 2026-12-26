@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content';
 import Site from '../layouts/Site.astro';
 import { profile } from '../config/profile';
 import { href } from '../config/sections';
-const projects = (await getCollection('projects')).slice(0, 3);
+import CompanyLogos from '../components/CompanyLogos.astro';
+const projects = (await getCollection('projects'))
+  .filter((project) => project.data.status !== 'Planned')
+  .slice(0, 3);
 const articles = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((first, second) => second.data.published.getTime() - first.data.published.getTime())
   .slice(0, 2);
@@ -13,6 +16,7 @@ const articles = (await getCollection('blog', ({ data }) => !data.draft))
     <div>
       <p class="eyebrow">Backend engineering · architecture · leadership</p>
       <h1 class="hero-title">Building dependable backend systems.</h1>
+      <p class="eyebrow">{profile.experience}</p>
       <p class="hero-copy">{profile.introduction}</p>
       <div class="hero-actions">
         <a class="action-link" href={href('projects/')}>Explore engineering work <span aria-hidden="true">↗</span></a>
@@ -36,6 +40,12 @@ const articles = (await getCollection('blog', ({ data }) => !data.draft))
     <ul class="flex flex-wrap gap-2 p-0" style="list-style:none">
       {profile.expertise.map((item) => <li class="skill-chip">{item}</li>)}
     </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="experience-heading">
+    <div class="section-heading"><h2 id="experience-heading">Experience across teams</h2><a class="action-link" href={href('experience/')}>Experience ↗</a></div>
+    <p class="hero-copy">Backend engineering experience across {profile.companies.length} organizations.</p>
+    <CompanyLogos />
   </section>
 
   <section class="mt-16" aria-labelledby="projects-heading">

@@ -1,0 +1,10 @@
+---
+import { profile } from '../config/profile';
+import { href } from '../config/sections';
+---
+<ul class="company-logos" aria-label="Organizations">
+  {profile.companies.map(({ name, logo }) => <li class="company-logo">
+    <span class="company-logo-image"><img src={href(logo)} alt={name} loading="lazy" /></span>
+    <span class="company-logo-name">{name}</span>
+  </li>)}
+</ul>

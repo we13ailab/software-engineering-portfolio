@@ -147,3 +147,35 @@ input[type="search"] { border-color: var(--line); background: var(--paper-raised
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+.company-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.company-logo {
+  display: flex;
+  min-width: 124px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper-raised);
+  padding: 10px 14px;
+}
+.company-logo-image {
+  display: grid;
+  width: 106px;
+  height: 38px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff;
+}
+.company-logo img { display: block; max-width: 94px; max-height: 31px; object-fit: contain; }
+.company-logo-name { color: var(--ink-soft); font-size: 0.75rem; font-weight: 650; }

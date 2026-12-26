@@ -17,3 +17,7 @@ Keep editable .puml files under docs/diagrams. Run PlantUML with the -tsvg optio
 ## Mermaid diagrams
 
 In MDX, import Mermaid from the relative path to src/components/Mermaid.astro. Pass diagram source in the source prop and a concise description in label. Rendering uses a browser bundle with Mermaid strict security settings. For PlantUML, commit editable source separately and include generated SVG as described above.
+
+## Existing repository case studies
+
+The portfolio includes case studies for the sibling repositories `aws-local-demo`, `onlineflashsale`, `seatbooking`, and `tictactoe`. Their descriptions and status labels were prepared from their README files and project status documents. Keep the GitHub repository URLs current and distinguish implemented evidence from design proposals and open acceptance gates. Add factual role details only when supplied by the project owner.

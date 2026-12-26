@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Site from '../layouts/Site.astro';
 import { profile } from '../config/profile';
 import { href, sections } from '../config/sections';
+import CompanyLogos from '../components/CompanyLogos.astro';
 
 export function getStaticPaths() {
   return Object.entries(sections).map(([slug, section]) => ({
@@ -38,8 +39,8 @@ const collections = [
   {slug === 'expertise' && <ul class="mt-6 flex flex-wrap gap-2">
     {profile.expertise.map((item) => <li class="rounded border border-current/25 px-3 py-1">{item}</li>)}
   </ul>}
-  {slug === 'about' && <div class="mt-6"><p>Location: {profile.location}</p><p class="mt-2">Replace this example biography with your final introduction.</p></div>}
-  {slug === 'experience' && <p class="mt-6">Experience details are placeholders. Add verified roles, employers, dates and responsibilities during personalization.</p>}
+  {slug === 'about' && <div class="mt-6 max-w-3xl"><p class="eyebrow">{profile.experience}</p><p class="mt-4 text-lg">{profile.introduction}</p><p class="mt-4">Location: {profile.location}</p></div>}
+  {slug === 'experience' && <div class="mt-6"><p class="eyebrow">{profile.experience}</p><p class="mt-4 max-w-2xl">Backend engineering experience across these organizations. Specific roles, dates, and responsibilities can be added with the final résumé details.</p><CompanyLogos /></div>}
   {slug === 'resume' && <p class="mt-6"><a class="underline" href={href('files/' + profile.resume)} download>Download résumé placeholder</a></p>}
   {slug === 'contact' && <ul class="mt-6 space-y-2"><li>Email: <a class="underline" href={'mailto:' + profile.email}>{profile.email}</a></li><li><a class="underline" href={profile.github}>GitHub placeholder</a></li><li><a class="underline" href={profile.linkedin}>LinkedIn placeholder</a></li></ul>}
   {slug === 'api' && <div class="mt-6 space-y-8">

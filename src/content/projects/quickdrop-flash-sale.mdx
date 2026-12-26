@@ -1,0 +1,61 @@
+---
+title: Quickdrop — Flash Sale and Distributed Checkout
+description: A browser storefront prototype and phased Java microservices platform exploring flash-sale inventory, checkout workflows, simulated payments, and local operations.
+status: In progress
+stack: [Java 21, Spring Boot, Spring MVC, Spring JDBC, Flyway, Spring Security, MySQL 8.4, Redis, Docker Compose, HTML, CSS, JavaScript]
+links:
+  repository: https://github.com/we13ailab/online-flash-sale
+---
+
+## Overview
+
+Quickdrop combines a dependency-free browser prototype with a multi-service backend project. The prototype walks through a sale, product details, a five-minute stock hold, simulated payment outcomes, cancellation, and order tracking. The repository plan records Phases 1–3 as complete and Phase 4 as active. The local platform, catalog reads, and MySQL inventory checks have passed their documented phase gates.
+
+## Engineering problem
+
+A flash-sale checkout needs to manage limited stock while buyers retry, payments return uncertain outcomes, and orders progress asynchronously. The project separates a runnable storefront simulation from the evolving backend so that interaction design and service behavior can be explored without presenting simulated outcomes as production transactions.
+
+## Current scope
+
+- Browser simulation of sale browsing, holds, approval, decline, timeout, delayed approval, cancellation, and tracking.
+- Java service modules for catalog, inventory, orders, payments, and gateway.
+- Local Compose platform with isolated service schemas and generated local credentials.
+- MySQL 8.4 as the transactional store and Redis for cache and rate-limit workloads.
+- A design for inventory ownership, idempotent operations, event-driven checkout, reconciliation, observability, and local EKS deployment.
+
+The detailed plan distinguishes current implementation from proposed architecture. Kafka, the full checkout saga, load testing, and later platform phases are described as planned work and are not presented here as completed.
+
+## Architecture
+
+import Mermaid from '../../components/Mermaid.astro';
+
+<Mermaid label="Quickdrop planned checkout boundaries" source={`flowchart LR
+  Shopper --> Gateway[Gateway]
+  Gateway --> Catalog[Catalog]
+  Gateway --> Orders[Orders]
+  Orders --> Inventory[Inventory]
+  Orders --> Payments[Payments]
+  Inventory --> MySQL[(MySQL)]
+  Orders --> MySQL
+  Catalog --> Redis[(Redis cache)]
+  Inventory --> Redis
+  Orders -. planned events and commands .-> Messaging[Kafka design]
+  Storefront[Browser prototype] -. simulated outcomes .-> Shopper`} />
+
+The repository architecture assigns public routing and admission to the gateway, sale and product reads to catalog, stock and buyer eligibility to inventory, checkout decisions to orders, and payment intent state to payments. The architecture document proposes a transactional outbox and versioned commands/events for later checkout-saga work. The diagram marks that messaging path as design scope.
+
+## Key design concerns
+
+The plan emphasizes a single eligible hold per buyer and SKU, durable idempotency, database-time deadlines, MySQL conditional stock updates, ordered locking, and explicit payment reconciliation. The existing prototype offers deterministic payment outcomes so the experience can be reviewed without sending real payments. Current acceptance evidence is phase-specific and does not imply that the whole platform is production complete.
+
+## Security, failure handling, and verification
+
+The local platform generates credentials for its demo identity and binds the gateway to loopback. Local Compose volumes and reset behavior are documented. Planned backend failure work includes duplicate delivery, provider timeouts, expiry races, replay, and service recovery. MySQL inventory contention is part of the completed phase checks. Load and failure suites for later milestones remain planned. No benchmark numbers are claimed.
+
+## Run the prototype
+
+```bash
+npm start
+```
+
+Open `http://127.0.0.1:4174`. For the local backend platform, the repository README documents the generated environment file, Docker Compose profiles, Java 21 service checks, and `scripts/platform-smoke`.

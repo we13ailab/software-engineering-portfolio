@@ -1,0 +1,70 @@
+---
+title: AWS Local Demo — Flash Sale Platform
+description: A Java and Spring Boot flash-sale platform that exercises AWS-style services locally through Floci, from transactional ordering through a locally deployed EKS workflow.
+status: In progress
+stack: [Java 21, Spring Boot 4, Spring Data JPA, MySQL, Redis, Resilience4j, SQS, SNS, DynamoDB, S3, SES, EventBridge, Cognito, Floci, Docker Compose, Helm]
+links:
+  repository: https://github.com/we13ailab/aws-local-demo
+---
+
+## Overview
+
+This repository builds a local flash-sale backend and operations dashboard. Its current implementation covers product, inventory, and order APIs; asynchronous order processing; AWS-compatible application services; and a local EKS deployment through Floci. The project status report records Phases 0–7 as implemented or deployed locally. Full clean-checkout automation and real AWS validation remain open.
+
+## Engineering problem
+
+A flash-sale checkout combines contested stock, retries, asynchronous work, and several dependent services. The demo makes those boundaries inspectable in a reproducible local environment without claiming that local emulation proves behavior on AWS.
+
+## Requirements represented in the implementation
+
+- Keep MySQL authoritative for orders and stock while using Redis for caching, reservation leases, and rate limits.
+- Make order creation idempotent and write the outbox record in the same transaction.
+- Process work asynchronously with idempotent receipts, a dead-letter queue, and redrive support.
+- Project order status to a customer timeline and create invoice and notification artifacts.
+- Keep local-only dashboard and diagnostic routes outside the dev, QA, and production mappings.
+- Exercise AWS-style infrastructure locally with Floci and Helm.
+
+## Architecture
+
+import Mermaid from '../../components/Mermaid.astro';
+
+<Mermaid label="AWS Local Demo service and event flow" source={`flowchart LR
+  Client --> API[Spring Boot API]
+  API --> MySQL[(MySQL authoritative state)]
+  API --> Redis[(Redis cache and leases)]
+  API --> Outbox[Transactional outbox]
+  Outbox --> SQS[SQS order work]
+  SQS --> Worker[Order worker]
+  Worker --> SNS[SNS status fanout]
+  SNS --> Timeline[DynamoDB timeline]
+  SNS --> Notify[SES notification]
+  Worker --> S3[S3 invoice]
+  API --> Cognito[JWT validation]
+  Floci --> RDS[Floci RDS]
+  Helm --> EKS[Floci EKS]`} />
+
+The platform separates synchronous order admission from asynchronous processing. The API persists the order and outbox row transactionally. Workers process SQS messages with idempotent receipts and update order status. SNS fans status changes to separate timeline and notification consumers. MySQL and Redis support the application path. Floci provides local AWS-compatible services, and Helm deploys the API and worker into local Floci EKS.
+
+## Data and consistency
+
+MySQL is the source of truth for inventory and orders. The order event is recorded in the same transaction as order creation. Worker receipts make redelivery idempotent. Redis is used for product cache, reservation leases, and rate limiting, with Resilience4j circuit breakers around Redis behavior. DynamoDB holds a timeline projection. S3 stores invoice JSON and provides short-lived presigned downloads.
+
+## Security and failure handling
+
+Profiles separate the local dashboard and `/dev/**` endpoints from dev, QA, and production. The production profile disables Swagger and Prometheus exposure and does not map local diagnostics. Order APIs validate Cognito JWTs and enforce customer ownership. The code includes queue DLQ/redrive, worker idempotency, probes, reservation expiry, and SDK circuit breakers. Real AWS IAM, network, and managed service behavior remains unverified.
+
+## Verification and limits
+
+The repository status reports a Maven verification run with 28 tests passing, plus Docker Compose configuration, shell syntax, JavaScript syntax, and Helm lint checks. Its test inventory includes MySQL Testcontainers concurrency checks for idempotency, oversell prevention, and concurrent cancellation, plus Floci integration checks. AWS environment validation and the fully automated clean-checkout journey are still pending. No load benchmark figures are published in the status report.
+
+## Run locally
+
+With Docker, Java 21, and the Maven wrapper installed:
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl -fsS http://localhost:8080/actuator/health
+```
+
+The dashboard is at `/dashboard`, Swagger UI at `/swagger-ui.html`, and the OpenAPI document at `/v3/api-docs`. The project README describes profiles, smoke checks, Floci requirements, and the exact verification command.

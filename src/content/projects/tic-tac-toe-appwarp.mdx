@@ -1,0 +1,61 @@
+---
+title: Tic Tac Toe — Authoritative Multiplayer with AppWarp S2
+description: A real-time multiplayer game with authoritative AppWarp S2 rooms, Spring Boot application services, GitHub sign-in, match history, and a Redis wins leaderboard.
+status: Complete
+stack: [Java 21, AppWarp S2, Spring Boot, Spring Security OAuth2, Spring Data JPA, MySQL, Redis, Maven, Docker Compose, HTML, CSS, JavaScript]
+links:
+  repository: https://github.com/we13ailab/game-tic-tac-toe
+---
+
+import ProjectScreenshot from '../../components/ProjectScreenshot.astro';
+import Mermaid from '../../components/Mermaid.astro';
+
+## Overview
+
+This project implements server-authoritative Tic Tac Toe with public quick match, private friend games, guest join, solo bots, timed turns, rematches, player profiles, and a wins leaderboard. AppWarp S2 owns live rooms and validates moves. Spring Boot serves the web application, authentication, profile, and persistence APIs.
+
+<ProjectScreenshot project="tictactoe" file="lobby.webp" alt="Tic Tac Toe lobby with quick match, friend games, and solo practice" caption="The lobby exposes public match, invite, and solo practice flows." />
+
+## Engineering problem
+
+A browser multiplayer game must keep both clients in agreement without trusting client-supplied board state. The server owns move validation, whose turn it is, timers, match results, and rematch flow. Persistent history and rankings are kept outside the live room state.
+
+## Features
+
+- Quick Match joins a public room or creates one when no room is waiting.
+- Friend games use a shareable room code. Guests may join a room without GitHub sign-in.
+- Rookie and Pro bots run through server-owned gameplay.
+- Five-second game start countdown and 15-second turns, including timeout behavior.
+- Spring Security GitHub sign-in, player profiles, completed-match history, and Redis wins ranking.
+- Accessible keyboard controls, responsive layouts, theme persistence, and reduced-motion behavior.
+
+## Architecture
+
+<Mermaid label="Tic Tac Toe multiplayer architecture" source={`flowchart LR
+  PlayerA[Browser client A] <--> S2[AppWarp S2 authoritative room]
+  PlayerB[Browser client B] <--> S2
+  Guest[Guest browser] <--> S2
+  Browser[Spring Boot web app] --> S2
+  Browser --> OAuth[GitHub OAuth]
+  Browser --> MySQL[(MySQL match history and identity)]
+  S2 --> Callback[Spring Boot match callback]
+  Callback --> MySQL
+  Callback --> Redis[(Redis wins leaderboard)]`} />
+
+AppWarp S2 owns game rooms, matching, move validation, timers, and bot moves. Spring Boot hosts the app and handles GitHub OAuth, profile access, and the match-history callback. MySQL stores completed-match history and minimal identity mapping. Redis stores total wins. Live game state remains in AppWarp rooms.
+
+<ProjectScreenshot project="tictactoe" file="turn.webp" alt="An active Tic Tac Toe match with the board and turn timer" caption="The active game screen displays the board and current turn." />
+
+## Data consistency and security
+
+The design keeps live state out of MySQL and records completed matches through a protected internal callback. The callback uses a shared secret and idempotent match IDs. Guest access is room-scoped. The repository documents protected routes, logout behavior, and OAuth configuration, with credentials kept in an ignored local environment file.
+
+## Verification
+
+The project plan reports 73 automated tests passing and local Docker/headless-browser verification across gameplay, matchmaking, bots, timers, profiles, leaderboard, persistence, mobile layout, and reduced motion. The repository’s test report and requirements traceability document provide the detailed evidence. No performance benchmark numbers are reported here.
+
+<ProjectScreenshot project="tictactoe" file="result.webp" alt="Tic Tac Toe result screen with the winning line highlighted" caption="The result view presents the match outcome and rematch action." />
+
+## Run locally
+
+For the complete local stack, use Docker Compose from the repository root. It starts the Spring Boot app, AppWarp S2, MySQL, and Redis. The application home page is available on port 8080. See the repository README for GitHub OAuth setup, guest-play configuration, the AppWarp zone setup, and Maven verification commands.

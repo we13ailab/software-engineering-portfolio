@@ -1,0 +1,61 @@
+---
+title: BookMyMovie — Cinema Seat Booking
+description: A cinema discovery and booking product with a connected React app, Spring Boot API, local booking mock, seat holds, and a documented concurrency-focused architecture.
+status: In progress
+stack: [Java 21, Spring Boot, Spring Data JPA, MySQL 8.4, Flyway, Redis, React, Docker Compose, Testcontainers, Mailpit]
+links:
+  repository: https://github.com/we13ailab/bookmymovie
+---
+
+import ProjectScreenshot from '../../components/ProjectScreenshot.astro';
+import Mermaid from '../../components/Mermaid.astro';
+
+## Overview
+
+BookMyMovie covers cinema discovery, showtimes, seat selection, checkout, and ticket presentation. The repository includes a connected React customer application, Spring Boot API, MySQL/Flyway schema, Redis holds, mock payment adapter, focused Java tests, and a zero-dependency browser mock. The customer booking journey is implemented, while the project explicitly says its implementation is in progress and acceptance gates remain open.
+
+<ProjectScreenshot project="seatbooking" file="home.jpg" alt="BookMyMovie cinema discovery page on desktop" caption="Cinema discovery and show selection from the project repository." />
+
+## Engineering problem
+
+The central invariant is preventing two customers from confirming the same seat. The design uses short-lived Redis holds for interaction, MySQL/InnoDB as the final authority, idempotent booking operations, and a payment state machine that avoids issuing a ticket until capture is confirmed.
+
+## Current product and backend scope
+
+- Discover films and showtimes, select seats by tier, hold seats, and complete a simulated payment journey.
+- React client connects to the API for catalog, showtimes, current seat inventory, holds, demo payment, and bookings.
+- Spring Boot API with MySQL 8.4, Flyway, Redis, a mock payment adapter, and Mailpit in Compose.
+- Fictional Premium, Gold, and Silver seat tiers with an eight-minute hold window in the documented product design.
+- Local mock for reviewing the booking journey without backend services.
+
+<ProjectScreenshot project="seatbooking" file="seats.jpg" alt="BookMyMovie seat selection page with tiered seats" caption="Seat selection screen from the repository screenshots." />
+
+## Architecture
+
+<Mermaid label="BookMyMovie booking and payment boundaries" source={`flowchart LR
+  Customer --> Web[React customer app]
+  Web --> API[Spring Boot API]
+  API --> MySQL[(MySQL InnoDB)]
+  API --> Redis[(Redis seat holds)]
+  API --> Payment[Mock payment adapter]
+  API --> Outbox[Durable outbox]
+  API --> Mailpit[Local email sink]
+  Web --> Ticket[Booking and ticket view]`} />
+
+The design gives MySQL the final say for durable booking state and uses Redis for time-limited holds. API operations use idempotency keys and durable state transitions. The repository’s architecture and delivery documents define locking order, hold expiry, payment outcomes, outbox work, and recovery expectations.
+
+<ProjectScreenshot project="seatbooking" file="checkout.jpg" alt="BookMyMovie checkout page with payment flow" caption="Checkout is simulated locally and does not process real payments." />
+
+## Security and failure handling
+
+The repository documents local-only mock GitHub authentication, customer and admin roles, production startup requirements, and the exclusion of real payment credentials from the mock. Planned failure checks include Redis outage, lock timeout, hold expiry, webhook replay, uncertain capture, and reconciliation. The project README explicitly says the phase gates, local-stack acceptance evidence, and staging work remain in progress.
+
+## Data, testing, and performance
+
+The documented source of truth is MySQL 8.4/InnoDB, with Redis holding state for timed seat claims. The test plan covers contention, idempotency, payment outcomes, and persistence. The README lists 11 executable Node tests for mock pricing and hold/confirm semantics, plus fast Maven verification and an optional Testcontainers integration profile. Design targets in the test strategy are targets, not observed production benchmarks. No measured load results are claimed on this page.
+
+<ProjectScreenshot project="seatbooking" file="ticket.jpg" alt="BookMyMovie ticket page after the simulated booking flow" caption="Ticket presentation in the local product journey." />
+
+## Run locally
+
+The browser mock can be opened from `mock/index.html` or served with the repository’s `npm run mock` command. The connected customer app uses the backend API at `http://localhost:18080/api/v1` by default. The README documents starting MySQL, Redis, API, and Mailpit through Docker Compose and the backend verification commands.
