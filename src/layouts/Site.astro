@@ -21,7 +21,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script is:inline>
       try {
         const theme = localStorage.getItem('theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.theme = theme === 'light' || theme === 'dark'
+          ? theme
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       } catch {}
     </script>
   </head>
@@ -29,17 +31,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <a class="sr-only focus:not-sr-only" href="#main">Skip to content</a>
     <header class="space-y-5 border-b border-current/20 py-5">
       <div class="flex items-center justify-between gap-4">
-        <a class="font-semibold" href={href()}>{profile.name}</a>
-        <button id="theme-toggle" type="button" class="rounded border px-3 py-1">Switch theme</button>
+        <a class="site-brand" href={href()}>{profile.name}<span class="site-brand-mark"> /</span></a>
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch color theme">Light / Dark</button>
       </div>
-      <nav aria-label="Main navigation" class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      <nav aria-label="Main navigation" class="site-nav flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <a href={href('search/')}>Search</a>
         {Object.entries(sections).map(([slug, section]) => (
           <a href={href(slug + '/')} aria-current={Astro.url.pathname.replace(/\/$/, '') === href(slug) ? 'page' : undefined}>{section.title}</a>
         ))}
       </nav>
     </header>
-    <main id="main" tabindex="-1" class="py-12 sm:py-18"><slot /></main>
+    <main id="main" tabindex="-1" class="site-main"><slot /></main>
+    <footer class="site-footer">Backend systems · architecture · engineering practice</footer>
     <script>
       document.querySelector('#theme-toggle')?.addEventListener('click', () => {
         const root = document.documentElement;

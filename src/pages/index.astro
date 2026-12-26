@@ -3,29 +3,60 @@ import { getCollection } from 'astro:content';
 import Site from '../layouts/Site.astro';
 import { profile } from '../config/profile';
 import { href } from '../config/sections';
-const projects = await getCollection('projects');
+const projects = (await getCollection('projects')).slice(0, 3);
+const articles = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((first, second) => second.data.published.getTime() - first.data.published.getTime())
+  .slice(0, 2);
 ---
 <Site title="Home" description={profile.introduction}>
-  <h1 class="max-w-3xl text-4xl leading-tight font-bold sm:text-6xl">{profile.headline}</h1>
-  <p class="mt-5 max-w-2xl text-lg">{profile.introduction}</p>
-  <div class="mt-6 flex flex-wrap gap-5">
-    <a class="underline" href={href('resume/')}>Résumé</a>
-    <a class="underline" href={href('contact/')}>Contact</a>
-  </div>
-  <section class="mt-12">
-    <h2 class="text-2xl font-semibold">Technical expertise</h2>
-    <ul class="mt-4 flex flex-wrap gap-2">
-      {profile.expertise.map((item) => <li class="rounded border border-current/25 px-3 py-1">{item}</li>)}
+  <section class="hero-layout">
+    <div>
+      <p class="eyebrow">Backend engineering · architecture · leadership</p>
+      <h1 class="hero-title">Building dependable backend systems.</h1>
+      <p class="hero-copy">{profile.introduction}</p>
+      <div class="hero-actions">
+        <a class="action-link" href={href('projects/')}>Explore engineering work <span aria-hidden="true">↗</span></a>
+        <a class="action-link" href={href('contact/')}>Get in touch <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <aside class="architecture-card" aria-label="Example backend system architecture">
+      <p class="architecture-card-title">A system, in outline</p>
+      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div class="flow-node">Client</div><div class="flow-arrow">→</div><div class="flow-node">API gateway</div>
+        <div></div><div class="flow-arrow">↓</div><div></div>
+        <div class="flow-node">Events</div><div class="flow-arrow">→</div><div class="flow-node">Services</div>
+        <div></div><div class="flow-arrow">↓</div><div></div>
+        <div></div><div class="flow-arrow">→</div><div class="flow-node">Data</div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="mt-16" aria-labelledby="expertise-heading">
+    <div class="section-heading"><h2 id="expertise-heading">Tools of the trade</h2><a class="action-link" href={href('expertise/')}>Full expertise ↗</a></div>
+    <ul class="flex flex-wrap gap-2 p-0" style="list-style:none">
+      {profile.expertise.map((item) => <li class="skill-chip">{item}</li>)}
     </ul>
   </section>
-  <section class="mt-12">
-    <h2 class="text-2xl font-semibold"><a href={href('projects/')}>Featured projects</a></h2>
-    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
-      {projects.slice(0, 4).map((project) => <li class="rounded-lg border border-current/25 p-4"><span class="block text-sm">{project.data.status}</span><a href={href('projects/' + project.id + '/')}>{project.data.title}</a></li>)}
+
+  <section class="mt-16" aria-labelledby="projects-heading">
+    <div class="section-heading"><h2 id="projects-heading">Selected engineering work</h2><a class="action-link" href={href('projects/')}>All projects ↗</a></div>
+    <ul class="grid gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3" style="list-style:none">
+      {projects.map((project) => <li class="project-card">
+        <span class="status-label">{project.data.status}</span>
+        <a href={href('projects/' + project.id + '/')}>{project.data.title}</a>
+        <p>{project.data.description}</p>
+      </li>)}
     </ul>
   </section>
-  <div class="mt-10 flex flex-wrap gap-5">
-    <a class="underline" href={href('case-studies/')}>Architecture case studies</a>
-    <a class="underline" href={href('blog/')}>Technical articles</a>
-  </div>
+
+  <section class="mt-16" aria-labelledby="writing-heading">
+    <div class="section-heading"><h2 id="writing-heading">Notes from the field</h2><a class="action-link" href={href('blog/')}>All writing ↗</a></div>
+    <ul class="grid gap-4 p-0 sm:grid-cols-2" style="list-style:none">
+      {articles.map((article) => <li class="project-card">
+        <span class="status-label">{article.data.category}</span>
+        <a href={href('blog/' + article.id + '/')}>{article.data.title}</a>
+        <p>{article.data.description}</p>
+      </li>)}
+    </ul>
+  </section>
 </Site>
